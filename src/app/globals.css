@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #2f4a2a;
+}
+
+@theme inline {
+  --color-army-green: #2f4a2a;
+  --color-peach: #febfbb;
+  --color-yellow: #fac919;
+  --color-white: #ffffff;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-heading: var(--font-fredoka);
+  --font-sans: var(--font-poppins);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-poppins), sans-serif;
+  overflow-x: hidden;
+}
