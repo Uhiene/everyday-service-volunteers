@@ -58,10 +58,10 @@ export default function Footer() {
 					<address className="mt-5 space-y-3 font-sans text-sm not-italic text-white/80">
 						<p>
 							<a
-								href="mailto:hello@esv.org"
+								href="mailto:info@esvvolunteers.org"
 								className="transition-colors hover:text-yellow"
 							>
-								hello@esv.org
+								info@esvvolunteers.org
 							</a>
 						</p>
 						<p>

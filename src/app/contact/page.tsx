@@ -18,7 +18,7 @@ const contactOptions = [
 		description:
 			"Partner with us on outreach, education support, sponsorship or community programmes.",
 		buttonText: "Explore Collaboration",
-		href: "mailto:hello@esv.org?subject=Collaboration",
+		href: "mailto:hello@esvvolunteers.org?subject=Collaboration",
 		accent: "bg-yellow/25",
 	},
 	{
@@ -116,12 +116,41 @@ export default function Page() {
 							</div>
 							<div className="rounded-2xl bg-yellow/20 p-5">
 								<Heading3>Email</Heading3>
-								<a
-									href="mailto:hello@esv.org"
-									className="mt-2 block font-sans text-base text-army-green/80 hover:text-army-green"
-								>
-									hello@esv.org
-								</a>
+								<div className="mt-2 space-y-2">
+									<div>
+										<p className="font-sans text-xs font-semibold text-army-green/70">
+											General enquiries
+										</p>
+										<a
+											href="mailto:info@esvvolunteers.org"
+											className="block font-sans text-base text-army-green/80 hover:text-army-green"
+										>
+											info@esvvolunteers.org
+										</a>
+									</div>
+									<div>
+										<p className="font-sans text-xs font-semibold text-army-green/70">
+											Say hello / partnerships
+										</p>
+										<a
+											href="mailto:hello@esvvolunteers.org"
+											className="block font-sans text-base text-army-green/80 hover:text-army-green"
+										>
+											hello@esvvolunteers.org
+										</a>
+									</div>
+									<div>
+										<p className="font-sans text-xs font-semibold text-army-green/70">
+											Volunteering / careers
+										</p>
+										<a
+											href="mailto:careers@esvvolunteers.org"
+											className="block font-sans text-base text-army-green/80 hover:text-army-green"
+										>
+											careers@esvvolunteers.org
+										</a>
+									</div>
+								</div>
 							</div>
 							<div className="rounded-2xl bg-army-green p-5">
 								<Heading3 className="text-white">Phone</Heading3>

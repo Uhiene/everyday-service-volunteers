@@ -4,22 +4,68 @@ import { useState } from "react";
 import Button from "../shared/Button";
 
 export default function ContactForm() {
-  const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setSubmitted(true);
-    event.currentTarget.reset();
+    setLoading(true);
+    setStatus("idle");
+
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: "2c69acf2-6897-4e75-9bff-d33e9654a7c2",
+          subject: "New Contact Message - ESV Website",
+          from_name: "ESV Website Contact Form",
+          name: formData.get("name"),
+          email: formData.get("email"),
+          subjectMessage: formData.get("subject"),
+          message: formData.get("message"),
+          botcheck: false,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        setStatus("success");
+        form.reset();
+      } else {
+        setStatus("error");
+      }
+    } catch {
+      setStatus("error");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-      {submitted ? (
+      {status === "success" ? (
         <div
           role="status"
-          className="rounded-2xl bg-yellow/25 px-5 py-4 font-sans text-sm font-semibold text-army-green"
+          className="rounded-2xl bg-green-100 px-5 py-4 font-sans text-sm font-semibold text-green-700"
         >
-          Thank you! Your message has been received. The ESV team will get back to you soon.
+          Thank you. Your message has been sent successfully.
+        </div>
+      ) : null}
+
+      {status === "error" ? (
+        <div
+          role="alert"
+          className="rounded-2xl bg-red-100 px-5 py-4 font-sans text-sm font-semibold text-red-700"
+        >
+          Something went wrong. Please try again or email info@esvvolunteers.org
         </div>
       ) : null}
 
@@ -74,8 +120,8 @@ export default function ContactForm() {
         />
       </label>
 
-      <Button type="submit" variant="primary" size="lg" className="w-full">
-        Send Message
+      <Button type="submit" variant="primary" size="lg" className="w-full" disabled={loading}>
+        {loading ? "Sending..." : "Send Message"}
       </Button>
     </form>
   );
