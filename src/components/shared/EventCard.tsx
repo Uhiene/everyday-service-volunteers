@@ -11,16 +11,18 @@ interface EventCardProps extends HTMLAttributes<HTMLElement> {
   showShare?: boolean;
 }
 
+const fallbackImage = "/esv_logo_512x512.png";
+
 export default function EventCard({ event, showShare = false, className = "", ...props }: EventCardProps) {
   return (
     <article className={`overflow-hidden rounded-3xl bg-white shadow-sm ${className}`} {...props}>
       <div className="relative aspect-4/3 w-full">
         <Image
-          src={event.image}
+          src={event.image || fallbackImage}
           alt={event.title}
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          className="object-contain p-8"
+          className="object-cover"
         />
       </div>
       <div className="flex flex-col items-start gap-4 p-6">

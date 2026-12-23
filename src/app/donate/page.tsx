@@ -1,3 +1,4 @@
+import Image from "next/image";
 import DonateForm from "@/components/forms/DonateForm";
 import Button from "@/components/shared/Button";
 import CampaignCard from "@/components/shared/CampaignCard";
@@ -11,18 +12,22 @@ const finishedProjects = [
   {
     title: "School Kit Outreach",
     description: "Learning materials and encouragement delivered to children in a community outreach.",
+    image: "/Images/books.jpg",
   },
   {
     title: "Community Care Visit",
     description: "A volunteer-led visit providing practical support and companionship to local families.",
+    image: "/Images/community.jpg",
   },
   {
     title: "Pad a Girl Pilot",
     description: "A completed pilot that introduced menstrual care support and confidence education.",
+    image: "/Images/menstrual_pad.jpg",
   },
   {
     title: "Widow Support Day",
     description: "A completed service day providing food and everyday care to widows.",
+    image: "/Images/widows.jpg",
   },
 ];
 
@@ -30,14 +35,23 @@ const thankYouComments = [
   {
     title: "“Your kindness reached us.”",
     description: "A mother shared how the outreach supplies helped her family during a difficult period.",
+    role: "Community member",
+    image: "/Images/testimonial_cmother.jpg",
+    imageAlt: "Mother sharing her experience with community support",
   },
   {
     title: "“We felt supported.”",
     description: "A community partner thanked the volunteers for listening, serving and staying present.",
+    role: "Community partner",
+    image: "/Images/testimonial_cchild.jpg",
+    imageAlt: "Child from a community reached through ESV support",
   },
   {
     title: "“The children are smiling.”",
     description: "Teachers celebrated the learning resources that made lessons more engaging.",
+    role: "Local teacher",
+    image: "/Images/testimonial_childern.jpg",
+    imageAlt: "Children smiling together after a community outreach",
   },
 ];
 
@@ -114,8 +128,9 @@ export default function Page() {
             {finishedProjects.map((project) => (
               <SliderCard
                 key={project.title}
-                image="/esv_logo_512x512.png"
+                image={project.image}
                 imageAlt={project.title}
+                imageClassName="grayscale"
                 badge="Completed"
                 title={project.title}
                 description={project.description}
@@ -128,7 +143,7 @@ export default function Page() {
         </div>
       </section>
 
-      <section className="bg-white">
+      <section className="bg-peach/15">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20 lg:px-8">
           <SectionHeading
             badge="Thank You"
@@ -137,11 +152,11 @@ export default function Page() {
             align="center"
           />
 
-          <div className="mt-8 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4">
+           <div className="mt-8 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4">
             {thankYouComments.map((comment) => (
               <SliderCard
                 key={comment.title}
-                image="/esv_logo_512x512.png"
+                image={comment.image}
                 imageAlt="Everyday Service Volunteers"
                 badge="Community"
                 title={comment.title}

@@ -1,12 +1,15 @@
 import { Heading2 } from "../shared/Heading";
 import SliderCard from "../shared/SliderCard";
 
+const fallbackImage = "/esv_logo_512x512.png";
+
 const galleryItems = [
 	{
 		badge: "Outreach",
 		title: "Community Support",
 		description:
 			"Volunteers sharing care and practical support with underserved families.",
+		image: "/Images/volunteers_1.jpg",
 		href: "/events",
 	},
 	{
@@ -14,6 +17,7 @@ const galleryItems = [
 		title: "Learning Support",
 		description:
 			"Encouraging children through learning resources and everyday guidance.",
+		image: "/Images/teachinf_tech.jpg",
 		href: "/events",
 	},
 	{
@@ -21,6 +25,7 @@ const galleryItems = [
 		title: "Pad a Girl",
 		description:
 			"Helping young girls access menstrual care and continue with confidence.",
+		image: "/Images/menstural_pad_1.jpeg",
 		href: "/events",
 	},
 	{
@@ -28,6 +33,7 @@ const galleryItems = [
 		title: "Feed a Widow",
 		description:
 			"Serving widows through food support and compassionate community care.",
+		image: "/Images/foodpacks.jpg",
 		href: "/events",
 	},
 	{
@@ -35,6 +41,7 @@ const galleryItems = [
 		title: "Volunteer Together",
 		description:
 			"Everyday people coming together to make meaningful community impact.",
+		image: "/Images/happy_volunteers.jpg",
 		href: "/volunteer",
 	},
 	{
@@ -42,6 +49,7 @@ const galleryItems = [
 		title: "Acts of Kindness",
 		description:
 			"Small acts of service creating real change across our communities.",
+		image: "/Images/cleaning_enviroment.jpg",
 		href: "/about",
 	},
 ];
@@ -56,7 +64,7 @@ export default function GallerySlider() {
 					{galleryItems.map((item) => (
 						<SliderCard
 							key={item.title}
-							image="/esv_logo_512x512.png"
+							image={item.image || fallbackImage}
 							imageAlt={item.title}
 							badge={item.badge}
 							title={item.title}

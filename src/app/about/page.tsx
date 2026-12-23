@@ -3,6 +3,9 @@ import { Heading1, Heading2, Heading3 } from "@/components/shared/Heading";
 import Paragraph from "@/components/shared/Paragraph";
 import SectionHeading from "@/components/shared/SectionHeading";
 import StatCard from "@/components/shared/StatCard";
+import TeamCard from "@/components/TeamCard";
+
+import team from "@/data/team";
 
 const values = [
 	{
@@ -173,6 +176,22 @@ export default function Page() {
 								/>
 								<Paragraph>{goal}</Paragraph>
 							</div>
+						))}
+					</div>
+				</div>
+			</section>
+
+			<section className="bg-white">
+				<div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20 lg:px-8">
+					<SectionHeading
+						badge="Meet the Team"
+						title="Meet Our Team"
+						description="The people bringing everyday compassion to life through community service."
+						align="center"
+					/>
+					<div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+						{team.map((member) => (
+							<TeamCard key={member.name} member={member} />
 						))}
 					</div>
 				</div>

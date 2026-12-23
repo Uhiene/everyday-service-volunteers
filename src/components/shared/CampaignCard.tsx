@@ -16,6 +16,8 @@ const formatNaira = (amount: number) =>
     maximumFractionDigits: 0,
   }).format(amount);
 
+const fallbackImage = "/esv_logo_512x512.png";
+
 export default function CampaignCard({ campaign, className = "", ...props }: CampaignCardProps) {
   const amountLeft = Math.max(campaign.goal - campaign.raised, 0);
   const progress = campaign.goal > 0 ? Math.min((campaign.raised / campaign.goal) * 100, 100) : 0;
@@ -24,11 +26,11 @@ export default function CampaignCard({ campaign, className = "", ...props }: Cam
     <article className={`overflow-hidden rounded-3xl bg-white shadow-sm ${className}`} {...props}>
       <div className="relative aspect-4/3 w-full bg-peach/20">
         <Image
-          src={campaign.image}
+          src={campaign.image || fallbackImage}
           alt={campaign.title}
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          className="object-contain p-8"
+          className="object-cover"
         />
       </div>
 

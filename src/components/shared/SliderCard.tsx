@@ -7,6 +7,7 @@ import Paragraph from "./Paragraph";
 interface SliderCardProps extends HTMLAttributes<HTMLElement> {
   image: string;
   imageAlt?: string;
+  imageClassName?: string;
   badge?: string;
   title: string;
   description: string;
@@ -17,6 +18,7 @@ interface SliderCardProps extends HTMLAttributes<HTMLElement> {
 export default function SliderCard({
   image,
   imageAlt = "",
+  imageClassName = "",
   badge,
   title,
   description,
@@ -28,7 +30,7 @@ export default function SliderCard({
   return (
     <article className={`overflow-hidden rounded-3xl bg-white shadow-sm ${className}`} {...props}>
       <div className="relative aspect-4/3 w-full">
-        <Image src={image} alt={imageAlt} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" />
+        <Image src={image} alt={imageAlt} fill sizes="(max-width: 768px) 100vw, 33vw" className={`object-cover object-top ${imageClassName}`} />
       </div>
       <div className="flex flex-col items-start gap-4 p-6">
         {badge ? (

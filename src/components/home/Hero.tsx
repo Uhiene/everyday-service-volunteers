@@ -44,7 +44,7 @@ export default function Hero() {
 
           <div className="relative aspect-[4/4.3] overflow-hidden rounded-[2.25rem] border-8 border-white bg-white shadow-xl">
             <Image
-              src="/esv_logo_512x512_white.png"
+              src="/Images/happy_volunteers.jpg"
               alt="Everyday Service Volunteers"
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"
