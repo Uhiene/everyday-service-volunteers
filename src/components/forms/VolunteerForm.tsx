@@ -1,11 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { submitFormAndNotify } from "@/lib/forms/submit-form";
 import Button from "../shared/Button";
 
 export default function VolunteerForm() {
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
+  const [errorMessage, setErrorMessage] = useState(
+    "Something went wrong. Please try again or email info@esvvolunteers.org",
+  );
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -16,36 +20,58 @@ export default function VolunteerForm() {
     const formData = new FormData(form);
 
     try {
-      const response = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
+      const fullName = String(formData.get("name") ?? "");
+      const email = String(formData.get("email") ?? "");
+      const phone = String(formData.get("phone") ?? "");
+      const location = String(formData.get("location") ?? "");
+      const skills = String(formData.get("skills") ?? "");
+      const availability = String(formData.get("availability") ?? "");
+      const message = String(formData.get("message") ?? "");
+      const result = await submitFormAndNotify(
+        {
+          form_type: "volunteer",
+          full_name: fullName,
+          email,
+          phone,
+          subject: null,
+          message,
+          extra_data: { location, skills, availability },
         },
-        body: JSON.stringify({
+        {
           access_key: "f5890213-9c22-4f14-8610-2ae57533d58e",
           subject: "New Volunteer Application - ESV Website",
           from_name: "ESV Website Volunteer Form",
-          name: formData.get("name"),
-          email: formData.get("email"),
-          phone: formData.get("phone"),
-          location: formData.get("location"),
-          skills: formData.get("skills"),
-          availability: formData.get("availability"),
-          message: formData.get("message"),
+          name: fullName,
+          email,
+          phone,
+          location,
+          skills,
+          availability,
+          message,
           botcheck: false,
-        }),
-      });
+        },
+      );
 
-      const result = await response.json();
-
-      if (result.success) {
+      if (result.submissionSaved && result.notificationSent) {
         setStatus("success");
         form.reset();
       } else {
+        if (result.submissionSaved) {
+          form.reset();
+        }
+        setErrorMessage(
+          result.submissionSaved
+            ? "Your application was saved, but we couldn't send the notification email. ESV has received it. Please don't submit again; email info@esvvolunteers.org if it is urgent."
+            : result.notificationSent
+              ? "Your email notification reached ESV, but we couldn't save your application to our records. Please email info@esvvolunteers.org so we can make sure it is recorded."
+              : "We couldn't save your application or notify ESV. Please email info@esvvolunteers.org so your application isn't lost.",
+        );
         setStatus("error");
       }
     } catch {
+      setErrorMessage(
+        "Something went wrong. Please try again or email info@esvvolunteers.org",
+      );
       setStatus("error");
     } finally {
       setLoading(false);
@@ -62,7 +88,7 @@ export default function VolunteerForm() {
 
       {status === "error" ? (
         <div role="alert" className="rounded-2xl bg-red-100 px-5 py-4 font-sans text-sm font-semibold text-red-700">
-          Something went wrong. Please try again or email info@esvvolunteers.org
+          {errorMessage}
         </div>
       ) : null}
 

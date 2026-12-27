@@ -1,59 +1,78 @@
-import Image from "next/image";
 import type { HTMLAttributes } from "react";
-import type { Campaign } from "@/data/campaigns";
-import Button from "./Button";
+import ContentCoverImage from "@/components/shared/ContentCoverImage";
+import { formatNaira, getCampaignAmounts } from "@/lib/campaigns/money";
+import type { PublishedCampaign } from "@/lib/campaigns/public";
+import DonationTrigger from "@/components/donations/DonationTrigger";
 import { Heading3 } from "./Heading";
-import Paragraph, { SmallText } from "./Paragraph";
+import Paragraph from "./Paragraph";
 
 interface CampaignCardProps extends HTMLAttributes<HTMLElement> {
-  campaign: Campaign;
+  campaign: PublishedCampaign;
 }
 
-const formatNaira = (amount: number) =>
-  new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-    maximumFractionDigits: 0,
-  }).format(amount);
-
-const fallbackImage = "/esv_logo_512x512.png";
-
 export default function CampaignCard({ campaign, className = "", ...props }: CampaignCardProps) {
-  const amountLeft = Math.max(campaign.goal - campaign.raised, 0);
-  const progress = campaign.goal > 0 ? Math.min((campaign.raised / campaign.goal) * 100, 100) : 0;
-
+  const amounts = getCampaignAmounts(
+    campaign.raised_amount,
+    campaign.goal_amount,
+  );
   return (
     <article className={`overflow-hidden rounded-3xl bg-white shadow-sm ${className}`} {...props}>
-      <div className="relative aspect-4/3 w-full bg-peach/20">
-        <Image
-          src={campaign.image || fallbackImage}
-          alt={campaign.title}
-          fill
-          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          className="object-cover"
-        />
-      </div>
+      <ContentCoverImage
+        src={campaign.cover_image_url}
+        alt={campaign.title}
+        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        fallbackLabel="ESV Campaign"
+        aspectRatio="fourThree"
+      />
 
       <div className="flex flex-col gap-5 p-6">
         <Heading3>{campaign.title}</Heading3>
-        <Paragraph>{campaign.description}</Paragraph>
+        <Paragraph>{campaign.excerpt ?? campaign.description}</Paragraph>
 
         <div>
-          <div className="mb-2 flex justify-between gap-4 font-sans text-sm">
-            <span className="font-semibold text-army-green">Raised {formatNaira(campaign.raised)}</span>
-            <span className="text-army-green/70">Goal {formatNaira(campaign.goal)}</span>
+          <div className="flex flex-wrap justify-between gap-2 font-sans text-sm">
+            <span className="font-semibold text-army-green">
+              Goal {formatNaira(campaign.goal_amount)}
+            </span>
+            <span className="text-army-green/80">
+              Raised {formatNaira(campaign.raised_amount)}
+            </span>
           </div>
-          <div className="h-3 overflow-hidden rounded-full bg-army-green/10">
-            <div className="h-full rounded-full bg-yellow" style={{ width: `${progress}%` }} />
+          <div
+            className="mt-3 h-3 overflow-hidden rounded-full bg-[#EAF2E6]"
+            role="progressbar"
+            aria-label={`${campaign.title} funding progress`}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(amounts.visualProgress)}
+          >
+            <div
+              className="h-full rounded-full bg-[#2F4A2A]"
+              style={{ width: `${amounts.visualProgress}%` }}
+            />
           </div>
-          <SmallText className="mt-3">
-            <strong className="text-army-green">{formatNaira(amountLeft)}</strong> still needed
-          </SmallText>
+          <p className="mt-2 text-right font-sans text-xs font-semibold text-[#1F2937]/70">
+            {Math.round(amounts.progress)}% funded
+          </p>
+          <p className="mt-3 font-sans text-sm text-army-green/80">
+            Still Needed{" "}
+            <strong className="text-army-green">
+              {formatNaira(amounts.stillNeeded)}
+            </strong>
+          </p>
         </div>
 
-        <Button href="#general-donation" variant="donate" size="sm" className="self-start">
-          Donate
-        </Button>
+        {campaign.status === "published" ? (
+          <DonationTrigger
+            campaignId={campaign.id}
+            className="self-start"
+            size="sm"
+          />
+        ) : (
+          <span className="self-start rounded-full bg-[#F1F5F9] px-4 py-2 font-sans text-sm font-semibold text-[#475569]">
+            Campaign completed
+          </span>
+        )}
       </div>
     </article>
   );

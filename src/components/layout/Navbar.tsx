@@ -11,6 +11,7 @@ const navLinks = [
   { label: "About", href: "/about" },
   { label: "Donate", href: "/donate" },
   { label: "Events", href: "/events" },
+  { label: "Blog", href: "/blog" },
   { label: "Volunteer", href: "/volunteer" },
   { label: "Contact", href: "/contact" },
 ];
@@ -57,7 +58,7 @@ export default function Navbar() {
         </div>
 
         <div className="hidden lg:block">
-          <Button href="/donate" variant="donate" size="sm">
+          <Button href="/donate?openDonation=1" variant="donate" size="sm">
             Donate
           </Button>
         </div>
@@ -93,7 +94,7 @@ export default function Navbar() {
                 {link.label}
               </Link>
             ))}
-            <Button href="/donate" variant="donate" size="md" className="mt-3 w-full">
+            <Button href="/donate?openDonation=1" variant="donate" size="md" className="mt-3 w-full">
               Donate
             </Button>
           </div>

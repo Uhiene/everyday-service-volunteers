@@ -1,56 +1,47 @@
+import { Suspense } from "react";
+import { io } from "next/cache";
+import ProgrammeCard from "@/components/programmes/ProgrammeCard";
 import { Heading2 } from "../shared/Heading";
-import SliderCard from "../shared/SliderCard";
-
-const fallbackImage = "/esv_logo_512x512.png";
-
-const activities = [
-  {
-    badge: "Girls",
-    title: "Pad a Girl",
-    description: "Helping girls access menstrual care, stay confident and continue their education.",
-    image: "/Images/menstural_pad_1.jpeg",
-  },
-  {
-    badge: "Widows",
-    title: "Feed a Widow",
-    description: "Providing practical food support and care to widows in our communities.",
-    image: "/Images/foodpacks.jpg",
-  },
-  {
-    badge: "Children",
-    title: "Children Support",
-    description: "Supporting children with learning resources, care and opportunities to thrive.",
-    image: "/Images/schoolpuplil.jpg",
-  },
-  {
-    badge: "Community",
-    title: "Community Outreach",
-    description: "Bringing volunteers together for simple, impactful acts of service for families.",
-    image: "/Images/happy_volunteers.jpg",
-  },
-];
+import { getPublishedProgrammes } from "@/lib/programmes/public";
 
 export default function WhatWeDo() {
   return (
     <section className="bg-white">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20 lg:px-8">
         <Heading2>What We Do</Heading2>
-
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {activities.map((activity) => (
-            <SliderCard
-              key={activity.title}
-              image={activity.image || fallbackImage}
-              imageAlt={activity.title}
-              badge={activity.badge}
-              title={activity.title}
-              description={activity.description}
-              buttonText="Learn More"
-              href="/about"
-            />
-          ))}
-        </div>
+        <Suspense fallback={<ProgrammesLoading />}>
+          <PublishedProgrammes />
+        </Suspense>
       </div>
     </section>
+  );
+}
+
+function ProgrammesLoading() {
+  return (
+    <p className="mt-8 text-[#1F2937]/70" role="status">
+      Loading programmes...
+    </p>
+  );
+}
+
+async function PublishedProgrammes() {
+  await io();
+  const programmes = await getPublishedProgrammes();
+
+  if (programmes.length === 0) {
+    return (
+      <p className="mt-8 rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] p-6 text-[#1F2937]/75">
+        Our programmes are being updated. Please check back soon.
+      </p>
+    );
+  }
+
+  return (
+    <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {programmes.map((programme) => (
+        <ProgrammeCard key={programme.id} programme={programme} />
+      ))}
+    </div>
   );
 }
