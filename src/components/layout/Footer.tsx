@@ -6,11 +6,15 @@ import Paragraph from "../shared/Paragraph";
 const quickLinks = [
 	{ label: "Home", href: "/" },
 	{ label: "About", href: "/about" },
+	{ label: "Programmes", href: "/programmes" },
 	{ label: "Donate", href: "/donate" },
 	{ label: "Events", href: "/events" },
 	{ label: "Blog", href: "/blog" },
 	{ label: "Volunteer", href: "/volunteer" },
 	{ label: "Contact", href: "/contact" },
+	{ label: "Privacy", href: "/privacy" },
+	{ label: "Terms", href: "/terms" },
+	{ label: "Donation Policy", href: "/donation-policy" },
 ];
 
 const socialLinks = [

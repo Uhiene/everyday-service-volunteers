@@ -1,10 +1,17 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Button from "@/components/shared/Button";
 import { Heading1, Heading2, Heading3 } from "@/components/shared/Heading";
 import Paragraph from "@/components/shared/Paragraph";
 import SectionHeading from "@/components/shared/SectionHeading";
 import StatCard from "@/components/shared/StatCard";
 import PublishedTeamSection from "@/components/about/PublishedTeamSection";
+import { createSitePageMetadata } from "@/lib/site-metadata";
+
+export const metadata: Metadata = createSitePageMetadata(
+	"About ESV | Everyday Service Volunteers",
+	"Learn about ESV's mission to support underserved communities through volunteer service, compassion, and practical care.",
+);
 
 const values = [
 	{

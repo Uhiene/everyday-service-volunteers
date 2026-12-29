@@ -13,6 +13,7 @@ type InitialiseRequest = {
   donorName?: unknown;
   isAnonymous?: unknown;
   campaignId?: unknown;
+  acceptedDonationPolicy?: unknown;
 };
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -25,6 +26,13 @@ export async function POST(request: Request) {
     body = (await request.json()) as InitialiseRequest;
   } catch {
     return NextResponse.json({ error: "Please submit valid donation details." }, { status: 400 });
+  }
+
+  if (body.acceptedDonationPolicy !== true) {
+    return NextResponse.json(
+      { error: "Please agree to the Donation Policy before donating." },
+      { status: 400 },
+    );
   }
 
   const amount = typeof body.amount === "number" ? body.amount : Number.NaN;

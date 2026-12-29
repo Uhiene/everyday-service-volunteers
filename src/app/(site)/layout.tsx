@@ -20,13 +20,11 @@ export const metadata: Metadata = {
     title: "Everyday Service Volunteers",
     description: "Serving Humanity Everyday",
     type: "website",
-    images: ["/esv_logo_512x512.png"],
   },
   twitter: {
     card: "summary_large_image",
     title: "Everyday Service Volunteers",
     description: "Serving Humanity Everyday",
-    images: ["/esv_logo_512x512.png"],
   },
   icons: {
     icon: [

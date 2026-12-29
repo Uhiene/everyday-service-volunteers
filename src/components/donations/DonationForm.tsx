@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import Button from "@/components/shared/Button";
 
 export type DonationCampaignOption = {
@@ -18,6 +19,7 @@ export type DonationFormValues = {
   donorName: string;
   isAnonymous: boolean;
   campaignId: string | null;
+  acceptedDonationPolicy: boolean;
 };
 
 export type DonationStatus =
@@ -55,6 +57,7 @@ export default function DonationForm({
   const [donorName, setDonorName] = useState("");
   const [email, setEmail] = useState("");
   const [isAnonymous, setIsAnonymous] = useState(false);
+  const [acceptedDonationPolicy, setAcceptedDonationPolicy] = useState(false);
 
   const presets = currency === "NGN" ? [5000, 10000, 25000, 50000] : [10, 25, 50, 100];
   const isBusy =
@@ -62,6 +65,7 @@ export default function DonationForm({
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!acceptedDonationPolicy || isBusy) return;
     void onSubmit({
       amount: Number(amount),
       currency,
@@ -69,6 +73,7 @@ export default function DonationForm({
       donorName,
       isAnonymous,
       campaignId: campaignId || null,
+      acceptedDonationPolicy,
     });
   }
 
@@ -208,6 +213,30 @@ export default function DonationForm({
           <span>Make my donation anonymous</span>
         </label>
 
+        <label className="flex items-start gap-3 font-sans text-sm text-army-green">
+          <input
+            type="checkbox"
+            checked={acceptedDonationPolicy}
+            disabled={isBusy}
+            required
+            onChange={(event) =>
+              setAcceptedDonationPolicy(event.target.checked)
+            }
+            className="mt-1 h-4 w-4 accent-army-green"
+          />
+          <span>
+            I agree to the{" "}
+            <Link
+              href="/donation-policy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold underline underline-offset-2 hover:text-army-green/75"
+            >
+              Donation Policy
+            </Link>
+          </span>
+        </label>
+
         {message ? (
           <p
             role="alert"
@@ -230,7 +259,7 @@ export default function DonationForm({
           variant="donate"
           size="lg"
           className="w-full"
-          disabled={isBusy}
+          disabled={isBusy || !acceptedDonationPolicy}
         >
           {status === "initialising"
             ? "Preparing secure checkout..."

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { io } from "next/cache";
 import AdminPageLoading from "@/components/admin/AdminPageLoading";
 import { requireAccountsAdmin } from "@/lib/admin/accounts-access";
@@ -17,13 +18,19 @@ export default function AdminAccountsPage() {
           Accounts and Roles
         </h1>
       </div>
-      <aside className="rounded-2xl border border-[#E5E7EB] bg-white p-5 text-sm leading-6 text-[#1F2937]">
-        <h2 className="font-bold">To add staff</h2>
-        <ol className="mt-2 list-inside list-decimal space-y-1 text-[#1F2937]/80">
-          <li>Create user in Supabase Authentication &gt; Users.</li>
-          <li>Staff logs in once.</li>
-          <li>Admin assigns a role here.</li>
-        </ol>
+      <aside className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E5E7EB] bg-white p-5 text-sm leading-6 text-[#1F2937]">
+        <div>
+          <h2 className="font-bold">Create and remove worker accounts</h2>
+          <p className="mt-1 text-[#1F2937]/80">
+            Manage Auth accounts, temporary passwords, access roles, and worker removal from the Workers page.
+          </p>
+        </div>
+        <Link
+          href="/admin/workers"
+          className="rounded-lg bg-army-green px-4 py-2 font-semibold text-white hover:bg-[#22371F]"
+        >
+          Manage workers
+        </Link>
       </aside>
       <Suspense fallback={<AdminPageLoading />}>
         <AccountsContent />

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { io } from "next/cache";
 import DonateForm from "@/components/forms/DonateForm";
 import DonationProvider, {
@@ -11,6 +12,12 @@ import Paragraph from "@/components/shared/Paragraph";
 import SectionHeading from "@/components/shared/SectionHeading";
 import SliderCard from "@/components/shared/SliderCard";
 import { getPublicCampaigns } from "@/lib/campaigns/public";
+import { createSitePageMetadata } from "@/lib/site-metadata";
+
+export const metadata: Metadata = createSitePageMetadata(
+  "Donate to ESV | Everyday Service Volunteers",
+  "Support ESV's community outreach and programmes with a secure donation.",
+);
 
 const finishedProjects = [
   {

@@ -95,7 +95,7 @@ export async function createDonationsExportPdf(
   doc.text(`Date range: ${dateRange}`, 40, 100);
   const totalsText = [...successfulTotals.entries()]
     .map(([currency, total]) => formatAmount(total, currency))
-    .join("   ");
+    .join(" | ");
   doc.text(`Total successful amount: ${totalsText || formatAmount(0, "NGN")}`, 40, 118);
 
   autoTable(doc, {
@@ -157,11 +157,11 @@ function formatAmount(amount: number, currency: string) {
   if (currency !== "NGN" && currency !== "USD") {
     throw new Error(`Unsupported donation currency: ${currency}`);
   }
-  return new Intl.NumberFormat(currency === "NGN" ? "en-NG" : "en-US", {
-    style: "currency",
-    currency,
+  const formattedAmount = new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(amount);
+  return `${currency} ${formattedAmount}`;
 }
 
 function formatStatus(status: string) {

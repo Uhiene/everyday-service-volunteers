@@ -1,8 +1,15 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import PublishedEventCard from "@/components/events/PublishedEventCard";
 import { getPublishedEvents } from "@/lib/events/public";
 import { Heading1 } from "@/components/shared/Heading";
 import Paragraph from "@/components/shared/Paragraph";
+import { createSitePageMetadata } from "@/lib/site-metadata";
+
+export const metadata: Metadata = createSitePageMetadata(
+  "Community Events | Everyday Service Volunteers",
+  "Discover ESV outreach activities, volunteer events, and community support initiatives.",
+);
 
 export default function EventsPage() {
   return (

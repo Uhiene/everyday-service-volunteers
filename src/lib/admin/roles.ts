@@ -25,6 +25,7 @@ export const adminNavigationLinks = [
   { label: "Finance", href: "/admin/finance" },
   { label: "Submissions", href: "/admin/submissions" },
   { label: "Accounts", href: "/admin/accounts" },
+  { label: "Workers", href: "/admin/workers" },
 ] as const;
 
 const roleAccessPaths: Record<Exclude<AdminRole, "admin">, readonly string[]> = {

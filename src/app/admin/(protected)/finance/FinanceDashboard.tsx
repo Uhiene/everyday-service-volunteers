@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import autoTable from "jspdf-autotable";
+import { jsPDF } from "jspdf";
 import { useMemo, useState } from "react";
 import { formatNaira } from "@/lib/finance/money";
 import type {
@@ -184,6 +186,14 @@ function csvCell(value: string | number | null) {
   return `"${safeValue.replaceAll('"', '""')}"`;
 }
 
+function formatExportAmount(amount: number, currency: string) {
+  const formattedAmount = new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
+  return `${currency} ${formattedAmount}`;
+}
+
 export default function FinanceDashboard({
   transactions,
   months,
@@ -243,6 +253,27 @@ export default function FinanceDashboard({
     });
   }, [categoryFilter, monthFilter, search, transactions, typeFilter]);
 
+  const runningBalances = useMemo(() => {
+    const chronologicalTransactions = [...transactions].sort(
+      (left, right) =>
+        left.transaction_date.localeCompare(right.transaction_date) ||
+        left.created_at.localeCompare(right.created_at) ||
+        left.id.localeCompare(right.id),
+    );
+    const balances = new Map<string, number>();
+    let balance = 0;
+
+    chronologicalTransactions.forEach((transaction) => {
+      balance +=
+        transaction.transaction_type === "in"
+          ? transaction.amount
+          : -transaction.amount;
+      balances.set(transaction.id, balance);
+    });
+
+    return balances;
+  }, [transactions]);
+
   const totals = useMemo(() => {
     const moneyIn = transactions.reduce(
       (sum, transaction) =>
@@ -300,25 +331,32 @@ export default function FinanceDashboard({
   function exportCsv() {
     const headers = [
       "Date",
-      "Type",
-      "Amount",
-      "Currency",
+      "Money In",
+      "Money Out",
+      "Balance",
       "Category",
       "Description",
-      "Payment method",
       "Reference",
       "Campaign",
+      "Payment method",
     ];
     const rows = filteredTransactions.map((transaction) => [
       transaction.transaction_date.slice(0, 10),
-      transaction.transaction_type,
-      transaction.amount,
-      transaction.currency,
+      transaction.transaction_type === "in"
+        ? formatExportAmount(transaction.amount, transaction.currency)
+        : "",
+      transaction.transaction_type === "out"
+        ? formatExportAmount(transaction.amount, transaction.currency)
+        : "",
+      formatExportAmount(
+        runningBalances.get(transaction.id) ?? 0,
+        transaction.currency,
+      ),
       transaction.category,
       transaction.description,
-      transaction.payment_method,
       transaction.reference,
       transaction.campaign_title,
+      transaction.payment_method,
     ]);
     const csv = [headers, ...rows]
       .map((row) => row.map(csvCell).join(","))
@@ -329,9 +367,100 @@ export default function FinanceDashboard({
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = "finance-transactions.csv";
+    anchor.download = `esv-finance-${monthFilter || "all-months"}.csv`;
     anchor.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function exportPdf() {
+    const moneyIn = filteredTransactions.reduce(
+      (sum, transaction) =>
+        transaction.transaction_type === "in" ? sum + transaction.amount : sum,
+      0,
+    );
+    const moneyOut = filteredTransactions.reduce(
+      (sum, transaction) =>
+        transaction.transaction_type === "out" ? sum + transaction.amount : sum,
+      0,
+    );
+    const currentBalance = transactions.reduce(
+      (sum, transaction) =>
+        sum +
+        (transaction.transaction_type === "in"
+          ? transaction.amount
+          : -transaction.amount),
+      0,
+    );
+    const doc = new jsPDF({ orientation: "landscape", unit: "pt", format: "a4" });
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(18);
+    doc.setTextColor(47, 74, 42);
+    doc.text("Everyday Service Volunteers", 36, 38);
+    doc.setFontSize(14);
+    doc.text("Finance Report", 36, 62);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(51, 65, 85);
+    doc.text(`Month filter: ${monthFilter || "All months"}`, 36, 82);
+    doc.text(
+      `Money In: ${formatExportAmount(moneyIn, "NGN")}   Money Out: ${formatExportAmount(moneyOut, "NGN")}   Net for filter: ${formatExportAmount(moneyIn - moneyOut, "NGN")}   Current balance: ${formatExportAmount(currentBalance, "NGN")}`,
+      36,
+      100,
+    );
+
+    autoTable(doc, {
+      head: [[
+        "Date",
+        "Money In",
+        "Money Out",
+        "Balance",
+        "Category",
+        "Description",
+        "Reference",
+        "Campaign",
+      ]],
+      body: filteredTransactions.map((transaction) => [
+        formatTransactionDate(transaction.transaction_date),
+        transaction.transaction_type === "in"
+          ? formatExportAmount(transaction.amount, transaction.currency)
+          : "",
+        transaction.transaction_type === "out"
+          ? formatExportAmount(transaction.amount, transaction.currency)
+          : "",
+        formatExportAmount(
+          runningBalances.get(transaction.id) ?? 0,
+          transaction.currency,
+        ),
+        transaction.category,
+        transaction.description,
+        transaction.reference ?? "",
+        transaction.campaign_title ?? "",
+      ]),
+      startY: 118,
+      theme: "grid",
+      styles: {
+        font: "helvetica",
+        fontSize: 8,
+        cellPadding: 4,
+        overflow: "linebreak",
+      },
+      headStyles: { fillColor: [47, 74, 42], textColor: [255, 255, 255] },
+      alternateRowStyles: { fillColor: [244, 247, 241] },
+      margin: { left: 36, right: 36 },
+      columnStyles: {
+        0: { cellWidth: 64 },
+        1: { cellWidth: 76 },
+        2: { cellWidth: 76 },
+        3: { cellWidth: 84 },
+        4: { cellWidth: 92 },
+        5: { cellWidth: "auto" },
+        6: { cellWidth: 108 },
+        7: { cellWidth: 108 },
+      },
+    });
+
+    doc.save(`esv-finance-${monthFilter || "all-months"}.pdf`);
   }
 
   const summaryCards = [
@@ -386,14 +515,24 @@ export default function FinanceDashboard({
               {filteredTransactions.length} of {transactions.length} records
             </p>
           </div>
-          <button
-            type="button"
-            onClick={exportCsv}
-            disabled={!filteredTransactions.length}
-            className="rounded-lg border border-[#2F4A2A] px-4 py-2.5 text-sm font-semibold text-[#2F4A2A] hover:bg-[#EAF2E6] disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            Export filtered CSV
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={exportPdf}
+              disabled={!filteredTransactions.length}
+              className="rounded-lg bg-army-green px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#22371F] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Export PDF
+            </button>
+            <button
+              type="button"
+              onClick={exportCsv}
+              disabled={!filteredTransactions.length}
+              className="rounded-lg border border-army-green px-4 py-2.5 text-sm font-semibold text-army-green hover:bg-[#EAF2E6] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Export CSV
+            </button>
+          </div>
         </div>
 
         <div className="grid gap-3 border-b border-[#E5E7EB] bg-[#F9FAFB] p-4 sm:grid-cols-2 xl:grid-cols-4">

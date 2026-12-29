@@ -1,10 +1,17 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import BlogCoverImage from "@/components/blog/BlogCoverImage";
 import {
   formatPublishedBlogDate,
   getPublishedBlogs,
 } from "@/lib/blogs/public";
+import { createSitePageMetadata } from "@/lib/site-metadata";
+
+export const metadata: Metadata = createSitePageMetadata(
+  "ESV Blog | Stories from Everyday Service Volunteers",
+  "Read stories about ESV's outreach, volunteer work, and community programmes.",
+);
 
 export default function BlogIndexPage() {
   return (

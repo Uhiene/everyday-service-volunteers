@@ -221,6 +221,7 @@ export default function DonationProvider({
             donorName: values.donorName,
             isAnonymous: values.isAnonymous,
             campaignId: values.campaignId,
+            acceptedDonationPolicy: values.acceptedDonationPolicy,
           }),
         });
         const result = (await response.json()) as ApiResponse;
@@ -405,21 +406,40 @@ export default function DonationProvider({
                     below. Do not make another payment.
                   </p>
                 )}
-                <p className="rounded-2xl bg-[#F4F7F1] p-4 text-sm text-[#334155]">
-                  Reference:{" "}
-                  <strong className="break-all text-[#2F4A2A]">
-                    {confirmation?.reference ?? reference}
-                  </strong>
-                  {confirmation ? (
+                <div className="space-y-3 rounded-2xl bg-[#F4F7F1] p-4 text-sm text-[#334155]">
+                  <p>
+                    Reference:{" "}
+                    <strong className="break-all text-[#2F4A2A]">
+                      {confirmation?.reference ?? reference}
+                    </strong>
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {confirmation ? (
+                      <button
+                        type="button"
+                        onClick={() => void copyConfirmationReference()}
+                        className="rounded-lg border border-[#2F4A2A]/30 px-3 py-2 font-semibold text-[#2F4A2A] hover:bg-white"
+                      >
+                        Copy Reference
+                      </button>
+                    ) : null}
+                    {confirmation && status === "success" ? (
+                      <a
+                        href={`/api/donations/receipt?reference=${encodeURIComponent(confirmation.reference)}`}
+                        className="rounded-lg bg-[#2F4A2A] px-3 py-2 font-semibold text-white hover:bg-[#22371F]"
+                      >
+                        Download Receipt
+                      </a>
+                    ) : null}
                     <button
                       type="button"
-                      onClick={() => void copyConfirmationReference()}
-                      className="ml-3 rounded-lg border border-[#2F4A2A]/30 px-3 py-1.5 font-semibold text-[#2F4A2A] hover:bg-white"
+                      onClick={closeModal}
+                      className="rounded-lg border border-[#2F4A2A]/30 px-3 py-2 font-semibold text-[#2F4A2A] hover:bg-white"
                     >
-                      Copy
+                      Close
                     </button>
-                  ) : null}
-                </p>
+                  </div>
+                </div>
                 {confirmation && copyFeedback ? (
                   <p className="text-sm text-[#475569]" role="status">
                     {copyFeedback}
