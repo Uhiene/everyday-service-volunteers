@@ -191,10 +191,16 @@ async function DonationContent({
   const initialCampaignId =
     campaigns.find(
       (campaign) =>
-        campaign.status === "published" && campaign.slug === campaignSlug,
+        campaign.status === "published" &&
+        campaign.raised_amount < campaign.goal_amount &&
+        campaign.slug === campaignSlug,
     )?.id ?? null;
   const donationOptions: DonationCampaignOption[] = campaigns
-    .filter((campaign) => campaign.status === "published")
+    .filter(
+      (campaign) =>
+        campaign.status === "published" &&
+        campaign.raised_amount < campaign.goal_amount,
+    )
     .map(({ id, slug, title }) => ({ id, slug, title }));
 
   return (

@@ -21,13 +21,14 @@ export const adminNavigationLinks = [
   { label: "Programmes", href: "/admin/programmes" },
   { label: "Team", href: "/admin/team" },
   { label: "Campaigns", href: "/admin/campaigns" },
+  { label: "Donations", href: "/admin/donations" },
   { label: "Finance", href: "/admin/finance" },
   { label: "Submissions", href: "/admin/submissions" },
   { label: "Accounts", href: "/admin/accounts" },
 ] as const;
 
 const roleAccessPaths: Record<Exclude<AdminRole, "admin">, readonly string[]> = {
-  finance: ["/admin", "/admin/finance"],
+  finance: ["/admin", "/admin/donations", "/admin/finance"],
   editor: [
     "/admin",
     "/admin/blogs",

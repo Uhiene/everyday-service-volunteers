@@ -1,6 +1,6 @@
 "use client";
 
-import PaystackInline from "@paystack/inline-js";
+import confetti from "canvas-confetti";
 import { useRouter } from "next/navigation";
 import {
   createContext,
@@ -9,6 +9,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import DonationForm, {
@@ -38,6 +39,7 @@ type DonationProviderProps = {
 
 type DonationConfirmation = {
   amount: number;
+  campaignCompleted: boolean;
   currency: "NGN" | "USD";
   reference: string;
   campaignTitle: string | null;
@@ -86,6 +88,36 @@ export default function DonationProvider({
   const [reference, setReference] = useState<string | null>(initialReference);
   const [confirmation, setConfirmation] =
     useState<DonationConfirmation | null>(null);
+  const [copyFeedback, setCopyFeedback] = useState("");
+  const lastConfettiReference = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (
+      status !== "success" ||
+      !confirmation ||
+      lastConfettiReference.current === confirmation.reference
+    ) {
+      return;
+    }
+
+    lastConfettiReference.current = confirmation.reference;
+    confetti(
+      confirmation.campaignCompleted
+        ? {
+            particleCount: 280,
+            spread: 110,
+            startVelocity: 55,
+            origin: { y: 0.65 },
+            colors: ["#2F4A2A", "#FFD93D", "#F4B183", "#E85D75"],
+          }
+        : {
+            particleCount: 110,
+            spread: 75,
+            origin: { y: 0.65 },
+            colors: ["#2F4A2A", "#FFD93D", "#F4B183", "#E85D75"],
+          },
+    );
+  }, [confirmation, status]);
 
   const openDonation = useCallback(
     (campaignId?: string) => {
@@ -93,6 +125,7 @@ export default function DonationProvider({
       setStatus("idle");
       setMessage("");
       setConfirmation(null);
+      setCopyFeedback("");
       setReference(null);
       setModalMode("form");
     },
@@ -103,6 +136,7 @@ export default function DonationProvider({
     setReference(paymentReference);
     setStatus("verifying");
     setMessage("");
+    setCopyFeedback("");
 
     try {
       const response = await fetch("/api/donations/verify", {
@@ -122,6 +156,7 @@ export default function DonationProvider({
                 "Your payment is confirmed, but we could not update our records. Please contact ESV and quote your reference.",
         );
         setModalMode("confirmation");
+        router.refresh();
         return;
       }
 
@@ -136,7 +171,7 @@ export default function DonationProvider({
       );
       setStatus("failed");
     }
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     if (!initialReference) return;
@@ -204,6 +239,7 @@ export default function DonationProvider({
         const authorizationUrl = result.authorizationUrl;
 
         try {
+          const { default: PaystackInline } = await import("@paystack/inline-js");
           const popup = new PaystackInline();
           popup.resumeTransaction(result.accessCode, {
             onSuccess: (transaction) => {
@@ -260,7 +296,12 @@ export default function DonationProvider({
   );
 
   function closeModal() {
+    const closingSuccessfulConfirmation =
+      modalMode === "confirmation" && status === "success";
     setModalMode(null);
+    if (closingSuccessfulConfirmation) {
+      router.refresh();
+    }
     if (initialOpen) {
       const url = new URL(window.location.href);
       url.searchParams.delete("openDonation");
@@ -271,6 +312,18 @@ export default function DonationProvider({
     if (status !== "success" && status !== "recording-error") {
       setStatus("idle");
       setMessage("");
+    }
+  }
+
+  async function copyConfirmationReference() {
+    const value = confirmation?.reference ?? reference;
+    if (!value) return;
+
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopyFeedback("Reference copied.");
+    } catch {
+      setCopyFeedback("Could not copy. Please copy the reference manually.");
     }
   }
 
@@ -318,19 +371,33 @@ export default function DonationProvider({
             {modalMode === "confirmation" ? (
               <div aria-live="polite" className="mt-6 space-y-4">
                 {confirmation ? (
-                  <p className="text-lg leading-7 text-[#334155]">
-                    Thank you for donating{" "}
-                    <strong className="text-[#2F4A2A]">
-                      {formatAmount(
-                        confirmation.amount,
-                        confirmation.currency,
-                      )}
-                    </strong>
-                    {confirmation.campaignTitle
-                      ? ` to ${confirmation.campaignTitle}`
-                      : " to Everyday Service Volunteers"}
-                    .
-                  </p>
+                  <>
+                    <p className="text-xl font-bold leading-7 text-[#2F4A2A]">
+                      Thank you for donating to this cause 💛
+                    </p>
+                    {confirmation.campaignCompleted ? (
+                      <p className="font-semibold text-[#2F4A2A]">
+                        You completed this campaign!
+                      </p>
+                    ) : null}
+                    <div className="space-y-2 rounded-2xl bg-[#F4F7F1] p-4 text-[#334155]">
+                      <p>
+                        Campaign:{" "}
+                        <strong className="text-[#2F4A2A]">
+                          {confirmation.campaignTitle ?? "General donation"}
+                        </strong>
+                      </p>
+                      <p>
+                        Amount:{" "}
+                        <strong className="text-[#2F4A2A]">
+                          {formatAmount(
+                            confirmation.amount,
+                            confirmation.currency,
+                          )}
+                        </strong>
+                      </p>
+                    </div>
+                  </>
                 ) : (
                   <p className="text-lg leading-7 text-[#334155]">
                     Your payment is confirmed, but we could not fully update our
@@ -343,10 +410,19 @@ export default function DonationProvider({
                   <strong className="break-all text-[#2F4A2A]">
                     {confirmation?.reference ?? reference}
                   </strong>
+                  {confirmation ? (
+                    <button
+                      type="button"
+                      onClick={() => void copyConfirmationReference()}
+                      className="ml-3 rounded-lg border border-[#2F4A2A]/30 px-3 py-1.5 font-semibold text-[#2F4A2A] hover:bg-white"
+                    >
+                      Copy
+                    </button>
+                  ) : null}
                 </p>
-                {confirmation ? (
-                  <p className="text-sm text-[#475569]">
-                    Email receipts are not available yet.
+                {confirmation && copyFeedback ? (
+                  <p className="text-sm text-[#475569]" role="status">
+                    {copyFeedback}
                   </p>
                 ) : null}
                 {status === "recording-error" ? (

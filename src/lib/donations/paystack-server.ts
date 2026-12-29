@@ -2,6 +2,7 @@ import "server-only";
 
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { Buffer } from "node:buffer";
+import { sendDonationReceipt } from "@/lib/donations/receipt-email";
 import { createServiceRoleClient } from "@/lib/supabase/admin";
 
 export type DonationCurrency = "NGN" | "USD";
@@ -23,6 +24,32 @@ type PaystackApiResponse<T> = {
   message: string;
   data?: T;
 };
+
+type FinalisedDonationResult = {
+  alreadyProcessed: boolean;
+  amount: number;
+  campaignTitle: string | null;
+  campaignCompleted: boolean;
+  currency: DonationCurrency;
+  reference: string;
+};
+
+function isFinalisedDonationResult(
+  value: unknown,
+): value is FinalisedDonationResult {
+  if (!value || typeof value !== "object") return false;
+  const result = value as Record<string, unknown>;
+
+  return (
+    typeof result.alreadyProcessed === "boolean" &&
+    typeof result.amount === "number" &&
+    (typeof result.campaignTitle === "string" ||
+      result.campaignTitle === null) &&
+    typeof result.campaignCompleted === "boolean" &&
+    (result.currency === "NGN" || result.currency === "USD") &&
+    typeof result.reference === "string"
+  );
+}
 
 export function createDonationReference() {
   return `ESV-${Date.now()}-${randomUUID().replaceAll("-", "")}`;
@@ -132,23 +159,6 @@ export async function finaliseSuccessfulDonation(
     );
   }
 
-  const { data: campaign, error: campaignLoadError } = donation.campaign_id
-    ? await supabase
-        .from("campaigns")
-        .select("id, title, raised_amount")
-        .eq("id", donation.campaign_id)
-        .maybeSingle()
-    : { data: null, error: null };
-
-  if (campaignLoadError) {
-    console.error("Unable to load donation campaign", campaignLoadError);
-    throw new Error("Unable to load the donation campaign.");
-  }
-
-  if (donation.campaign_id && !campaign) {
-    throw new Error("The campaign linked to this donation could not be found.");
-  }
-
   const fee =
     typeof transaction.fees === "number" && Number.isFinite(transaction.fees)
       ? transaction.fees / 100
@@ -156,99 +166,56 @@ export async function finaliseSuccessfulDonation(
   const netAmount =
     fee === null ? null : Math.max(donationAmount - fee, 0);
   const paidAt = transaction.paid_at ?? new Date().toISOString();
+  const { data, error: finaliseError } = await supabase.rpc(
+    "finalise_successful_donation",
+    {
+      p_reference: transaction.reference,
+      p_paid_at: paidAt,
+      p_fee: fee,
+      p_net_amount: netAmount,
+    },
+  );
 
-  if (donation.status === "success") {
-    if (donation.currency === "NGN") {
-      await ensureFinanceEntry(
-        supabase,
-        donation,
-        paidAt,
-        fee,
-        netAmount,
-      );
-    }
-
-    return {
-      alreadyProcessed: true,
-      amount: donationAmount,
-      campaignTitle: campaign?.title ?? null,
-      currency: donation.currency as DonationCurrency,
-      reference: donation.reference,
-    };
+  if (finaliseError) {
+    console.error("Unable to atomically finalise verified donation", finaliseError);
+    throw new Error("Unable to update the verified donation and campaign total.");
   }
 
-  if (donation.status !== "pending") {
-    throw new Error("This donation is no longer pending.");
+  if (!isFinalisedDonationResult(data)) {
+    throw new Error("Donation finalisation returned an invalid result.");
   }
 
-  const statusUpdate = await supabase
-    .from("donations")
-    .update({
-      status: "success",
-      paid_at: paidAt,
-      fee,
-      net_amount: netAmount,
-    })
-    .eq("id", donation.id)
-    .eq("status", "pending")
-    .select("id")
-    .maybeSingle();
-
-  if (statusUpdate.error?.code === "PGRST204") {
-    const basicUpdate = await supabase
-      .from("donations")
-      .update({ status: "success", paid_at: paidAt })
-      .eq("id", donation.id)
-      .eq("status", "pending")
-      .select("id")
-      .maybeSingle();
-
-    if (basicUpdate.error) {
-      console.error("Unable to update verified donation status", basicUpdate.error);
-      throw new Error("Unable to update the verified donation record.");
-    }
-
-    if (!basicUpdate.data) {
-      return finaliseAlreadyProcessedDonation(supabase, donation, campaign);
-    }
-  } else if (statusUpdate.error) {
-    console.error("Unable to update verified donation status", statusUpdate.error);
-    throw new Error("Unable to update the verified donation record.");
-  } else if (!statusUpdate.data) {
-    return finaliseAlreadyProcessedDonation(supabase, donation, campaign);
-  }
-
-  if (donation.currency === "NGN" && campaign) {
-    const nextRaisedAmount = Number(campaign.raised_amount) + donationAmount;
-    const { error } = await supabase
-      .from("campaigns")
-      .update({ raised_amount: nextRaisedAmount })
-      .eq("id", campaign.id);
-
-    if (error) {
-      console.error("Unable to update campaign raised amount", error);
-      throw new Error(
-        "Payment is verified, but the campaign total could not be updated.",
-      );
-    }
-  } else if (donation.currency === "USD") {
+  if (donation.currency === "USD") {
     console.info("Verified USD donation requires manual conversion", {
       reference: donation.reference,
       amount: donationAmount,
     });
   }
 
+  if (!data.alreadyProcessed) {
+    try {
+      await sendDonationReceipt({
+        amount: donationAmount,
+        campaignTitle: data.campaignTitle,
+        currency: donation.currency as DonationCurrency,
+        donorEmail: donation.donor_email,
+        donorName: donation.donor_name,
+        paidAt,
+        reference: donation.reference,
+      });
+    } catch (error) {
+      console.error("Unable to send donation receipt email", {
+        reference: donation.reference,
+        error,
+      });
+    }
+  }
+
   if (donation.currency === "NGN") {
     await ensureFinanceEntry(supabase, donation, paidAt, fee, netAmount);
   }
 
-  return {
-    alreadyProcessed: false,
-    amount: donationAmount,
-    campaignTitle: campaign?.title ?? null,
-    currency: donation.currency as DonationCurrency,
-    reference: donation.reference,
-  };
+  return data;
 }
 
 async function ensureFinanceEntry(
@@ -306,42 +273,6 @@ async function ensureFinanceEntry(
       "Payment is verified, but the finance ledger entry could not be saved.",
     );
   }
-}
-
-async function finaliseAlreadyProcessedDonation(
-  supabase: ReturnType<typeof createServiceRoleClient>,
-  donation: {
-    id: string;
-    reference: string;
-    amount: number;
-    currency: string;
-    campaign_id: string | null;
-    status: string;
-  },
-  campaign: { id: string; title: string; raised_amount: number } | null,
-) {
-  const { data: latestDonation, error } = await supabase
-    .from("donations")
-    .select("id, reference, amount, currency, campaign_id, status")
-    .eq("id", donation.id)
-    .maybeSingle();
-
-  if (error) {
-    console.error("Unable to recheck donation processing status", error);
-    throw new Error("Unable to confirm donation processing status.");
-  }
-
-  if (!latestDonation || latestDonation.status !== "success") {
-    throw new Error("Donation processing is already in progress. Try again shortly.");
-  }
-
-  return {
-    alreadyProcessed: true,
-    amount: Number(latestDonation.amount),
-    campaignTitle: campaign?.title ?? null,
-    currency: latestDonation.currency as DonationCurrency,
-    reference: latestDonation.reference,
-  };
 }
 
 function formatCurrency(amount: number, currency: DonationCurrency) {

@@ -94,12 +94,20 @@ export async function POST(request: Request) {
 
   try {
     const supabase = await createClient();
-    let campaign: { id: string; slug: string; title: string } | null = null;
+    let campaign:
+      | {
+          id: string;
+          slug: string;
+          title: string;
+          goal_amount: number;
+          raised_amount: number;
+        }
+      | null = null;
 
     if (campaignId) {
       const { data, error } = await supabase
         .from("campaigns")
-        .select("id, slug, title, status")
+        .select("id, slug, title, goal_amount, raised_amount, status")
         .eq("id", campaignId)
         .eq("status", "published")
         .maybeSingle();
@@ -119,6 +127,13 @@ export async function POST(request: Request) {
         );
       }
 
+      if (Number(data.raised_amount) >= Number(data.goal_amount)) {
+        return NextResponse.json(
+          { error: "This campaign has already reached its goal." },
+          { status: 400 },
+        );
+      }
+
       campaign = data;
     }
 
@@ -130,6 +145,7 @@ export async function POST(request: Request) {
       donor_email: email,
       campaign_id: campaign?.id ?? null,
       is_anonymous: isAnonymous,
+      is_test: secretKey.startsWith("sk_test_"),
       reference,
       status: "pending",
     };
