@@ -1,11 +1,11 @@
 import { createClient } from "@supabase/supabase-js";
-
-export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
+import { connection } from "next/server";
 
 const noStoreHeaders = { "Cache-Control": "no-store" };
 
 export async function GET() {
+  await connection();
+
   try {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
