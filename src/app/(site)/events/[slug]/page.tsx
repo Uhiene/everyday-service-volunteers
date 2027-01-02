@@ -6,7 +6,7 @@ import ContentCoverImage from "@/components/shared/ContentCoverImage";
 import { Heading1, Heading2 } from "@/components/shared/Heading";
 import Button from "@/components/shared/Button";
 import Paragraph, { SmallText } from "@/components/shared/Paragraph";
-import ShareButton from "@/components/shared/ShareButton";
+import PostShareButtons from "@/components/shared/PostShareButtons";
 import {
   formatPublishedEventDate,
   getPublishedEventBySlug,
@@ -29,23 +29,31 @@ export async function generateMetadata({
   }
 
   const description =
-    event.excerpt ?? "Community events from Everyday Service Volunteers.";
-  const images = event.cover_image_url ? [event.cover_image_url] : undefined;
+    event.excerpt?.trim() ||
+    event.description.replace(/\s+/g, " ").trim().slice(0, 200) ||
+    "Community events from Everyday Service Volunteers.";
+  const image = event.cover_image_url || "/esv_logo_512x512.png";
+  const pageUrl = new URL(
+    `/events/${encodeURIComponent(event.slug)}`,
+    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  ).toString();
 
   return {
     title: event.title,
     description,
+    alternates: { canonical: pageUrl },
     openGraph: {
       title: event.title,
       description,
       type: "article",
-      images,
+      url: pageUrl,
+      images: [image],
     },
     twitter: {
       card: "summary_large_image",
       title: event.title,
       description,
-      images,
+      images: [image],
     },
   };
 }
@@ -82,6 +90,10 @@ async function PublishedEventPage({ params }: EventParamsProps) {
     .split(/\r?\n\s*\r?\n/)
     .map((paragraph) => paragraph.trim())
     .filter(Boolean);
+  const pageUrl = new URL(
+    `/events/${encodeURIComponent(event.slug)}`,
+    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  ).toString();
 
   return (
     <article className="bg-white">
@@ -137,9 +149,9 @@ async function PublishedEventPage({ params }: EventParamsProps) {
               ))}
             </div>
 
-            <ShareButton
+            <PostShareButtons
               title={event.title}
-              url={`/events/${encodeURIComponent(event.slug)}`}
+              url={pageUrl}
               className="mt-8"
             />
           </div>

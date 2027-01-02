@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import BlogCoverImage from "@/components/blog/BlogCoverImage";
+import PostShareButtons from "@/components/shared/PostShareButtons";
 import {
   formatPublishedBlogDate,
   getPublishedBlogBySlug,
@@ -25,23 +26,31 @@ export async function generateMetadata({
   }
 
   const description =
-    blog.excerpt ?? "Stories from the field at Everyday Service Volunteers.";
-  const images = blog.cover_image_url ? [blog.cover_image_url] : undefined;
+    blog.excerpt?.trim() ||
+    blog.content.replace(/\s+/g, " ").trim().slice(0, 200) ||
+    "Stories from the field at Everyday Service Volunteers.";
+  const image = blog.cover_image_url || "/esv_logo_512x512.png";
+  const pageUrl = new URL(
+    `/blog/${encodeURIComponent(blog.slug)}`,
+    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  ).toString();
 
   return {
     title: blog.title,
     description,
+    alternates: { canonical: pageUrl },
     openGraph: {
       title: blog.title,
       description,
       type: "article",
-      images,
+      url: pageUrl,
+      images: [image],
     },
     twitter: {
       card: "summary_large_image",
       title: blog.title,
       description,
-      images,
+      images: [image],
     },
   };
 }
@@ -78,6 +87,10 @@ async function PublishedBlogPost({ params }: BlogParamsProps) {
     .split(/\r?\n\s*\r?\n/)
     .map((paragraph) => paragraph.trim())
     .filter(Boolean);
+  const pageUrl = new URL(
+    `/blog/${encodeURIComponent(blog.slug)}`,
+    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  ).toString();
 
   return (
     <article className="bg-white">
@@ -124,6 +137,11 @@ async function PublishedBlogPost({ params }: BlogParamsProps) {
               </p>
             ))}
           </div>
+          <PostShareButtons
+            title={blog.title}
+            url={pageUrl}
+            className="mt-8"
+          />
           <Link
             href="/blog"
             className="mt-10 inline-flex rounded-xl bg-[#2F4A2A] px-5 py-3 font-sans text-sm font-semibold text-white transition-colors hover:bg-[#22371F]"
