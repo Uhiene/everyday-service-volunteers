@@ -237,6 +237,12 @@ export default function DonationForm({
           </span>
         </label>
 
+        {!acceptedDonationPolicy ? (
+          <p className="-mt-3 ml-7 text-xs font-medium text-[#E85D75]">
+            Please tick the box to accept the Donation Policy before donating.
+          </p>
+        ) : null}
+
         {message ? (
           <p
             role="alert"
@@ -258,7 +264,11 @@ export default function DonationForm({
           type="submit"
           variant="donate"
           size="lg"
-          className="w-full"
+          className={`w-full ${
+            !acceptedDonationPolicy
+              ? "disabled:cursor-not-allowed disabled:bg-[#D1D5DB] disabled:text-[#6B7280] disabled:opacity-60 disabled:hover:bg-[#D1D5DB] disabled:hover:text-[#6B7280]"
+              : ""
+          }`}
           disabled={isBusy || !acceptedDonationPolicy}
         >
           {status === "initialising"
