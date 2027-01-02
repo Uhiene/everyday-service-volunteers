@@ -5,7 +5,9 @@ import { Heading1, Heading2, Heading3 } from "@/components/shared/Heading";
 import Paragraph from "@/components/shared/Paragraph";
 import SectionHeading from "@/components/shared/SectionHeading";
 import StatCard from "@/components/shared/StatCard";
-import PublishedTeamSection from "@/components/about/PublishedTeamSection";
+import PublishedTeamSection, {
+	PublishedTeamSkeleton,
+} from "@/components/about/PublishedTeamSection";
 import { createSitePageMetadata } from "@/lib/site-metadata";
 
 export const metadata: Metadata = createSitePageMetadata(
@@ -187,7 +189,7 @@ export default function Page() {
 				</div>
 			</section>
 
-			<Suspense fallback={null}>
+			<Suspense fallback={<PublishedTeamSkeleton />}>
 				<PublishedTeamSection />
 			</Suspense>
 

@@ -17,11 +17,39 @@ const quickLinks = [
 	{ label: "Donation Policy", href: "/donation-policy" },
 ];
 
-const socialLinks = [
-	{ label: "Facebook", shortLabel: "f", href: "https://www.facebook.com/" },
+type SocialLink =
+	| { label: string; href: string; icon: "facebook" | "x"; shortLabel?: never }
+	| { label: string; href: string; shortLabel: string; icon?: never };
+
+const socialLinks: SocialLink[] = [
+	{
+		label: "Facebook",
+		icon: "facebook",
+		href: "https://www.facebook.com/profile.php?id=61598172869644",
+	},
 	{ label: "Instagram", shortLabel: "ig", href: "https://www.instagram.com/" },
-	{ label: "X", shortLabel: "x", href: "https://x.com/" },
+	{ label: "X", icon: "x", href: "https://x.com/esvvolunteers" },
 ];
+
+function SocialIcon({ name }: { name: string }) {
+	if (name === "facebook") {
+		return (
+			<svg viewBox="0 0 320 512" className="h-4 w-4 fill-current" aria-hidden="true">
+				<path d="M279.14 288l14.22-92.66h-88.91v-60.13c0-25.35 12.42-50.06 52.24-50.06H297V6.26S260.43 0 225.36 0C152.77 0 105.3 44.38 105.3 124.72v70.62H24.62V288h80.68v224h99.2V288z" />
+			</svg>
+		);
+	}
+
+	if (name === "x") {
+		return (
+			<svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
+				<path d="M18.901 1.153h3.68L14.54 10.1l9.47 12.17h-7.41l-5.8-7.58-6.64 7.58H.48l8.6-9.83L0 1.153h7.6l5.24 6.93zm-1.29 19.05h2.04L6.5 3.12H4.31z" />
+			</svg>
+		);
+	}
+
+	return <span className="font-sans text-xs font-bold uppercase">{name}</span>;
+}
 
 export default function Footer() {
 	return (
@@ -91,9 +119,13 @@ export default function Footer() {
 								target="_blank"
 								rel="noopener noreferrer"
 								aria-label={social.label}
-								className="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 font-sans text-xs font-bold uppercase text-white transition-colors hover:border-yellow hover:bg-yellow hover:text-army-green"
+								className="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:border-yellow hover:bg-yellow hover:text-army-green"
 							>
-								{social.shortLabel}
+								{social.icon ? (
+									<SocialIcon name={social.icon} />
+								) : (
+									<SocialIcon name={social.shortLabel} />
+								)}
 							</a>
 						))}
 					</div>

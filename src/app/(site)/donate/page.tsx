@@ -7,6 +7,7 @@ import DonationProvider, {
 } from "@/components/donations/DonationProvider";
 import Button from "@/components/shared/Button";
 import CampaignCard from "@/components/shared/CampaignCard";
+import CardSkeletonGrid from "@/components/shared/CardSkeletonGrid";
 import { Heading1, Heading2, Heading3 } from "@/components/shared/Heading";
 import Paragraph from "@/components/shared/Paragraph";
 import SectionHeading from "@/components/shared/SectionHeading";
@@ -169,9 +170,20 @@ export default function Page({
 
 function CampaignsLoading() {
   return (
-    <p className="mt-8 text-[#1F2937]/70" role="status">
-      Loading campaigns...
-    </p>
+    <section className="bg-peach/15">
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20 lg:px-8">
+        <SectionHeading
+          badge="Active Campaigns"
+          title="Choose a cause"
+          description="Support a specific campaign and help move community projects forward."
+        />
+        <CardSkeletonGrid
+          kind="campaign"
+          count={3}
+          className="mt-8 grid gap-6 md:grid-cols-3"
+        />
+      </div>
+    </section>
   );
 }
 

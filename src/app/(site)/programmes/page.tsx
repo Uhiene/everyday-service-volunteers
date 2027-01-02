@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { io } from "next/cache";
 import ProgrammeCard from "@/components/programmes/ProgrammeCard";
+import CardSkeletonGrid from "@/components/shared/CardSkeletonGrid";
 import { Heading1 } from "@/components/shared/Heading";
 import Paragraph from "@/components/shared/Paragraph";
 import { createSitePageMetadata } from "@/lib/site-metadata";
@@ -36,9 +37,11 @@ export default function ProgrammesPage() {
 
 function ProgrammesFallback() {
   return (
-    <p className="py-12 text-center font-sans text-[#1F2937]/70" role="status">
-      Loading programmes...
-    </p>
+    <CardSkeletonGrid
+      kind="programme"
+      count={4}
+      className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
+    />
   );
 }
 

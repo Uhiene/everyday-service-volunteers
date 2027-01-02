@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
 import ProgrammeCard from "@/components/programmes/ProgrammeCard";
+import CardSkeletonGrid from "@/components/shared/CardSkeletonGrid";
 import { Heading2 } from "../shared/Heading";
 import { getPublishedProgrammes } from "@/lib/programmes/public";
 
@@ -19,9 +20,11 @@ export default function WhatWeDo() {
 
 function ProgrammesLoading() {
   return (
-    <p className="mt-8 text-[#1F2937]/70" role="status">
-      Loading programmes...
-    </p>
+    <CardSkeletonGrid
+      kind="programme"
+      count={4}
+      className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
+    />
   );
 }
 

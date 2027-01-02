@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import PublishedEventCard from "@/components/events/PublishedEventCard";
+import CardSkeletonGrid from "@/components/shared/CardSkeletonGrid";
 import { getPublishedEvents } from "@/lib/events/public";
 import { Heading1 } from "@/components/shared/Heading";
 import Paragraph from "@/components/shared/Paragraph";
@@ -36,9 +37,11 @@ export default function EventsPage() {
 
 function EventsFallback() {
   return (
-    <p className="py-12 text-center font-sans text-[#1F2937]/70" role="status">
-      Loading events...
-    </p>
+    <CardSkeletonGrid
+      kind="event"
+      count={3}
+      className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+    />
   );
 }
 

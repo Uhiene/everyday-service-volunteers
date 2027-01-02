@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import BlogCoverImage from "@/components/blog/BlogCoverImage";
+import CardSkeletonGrid from "@/components/shared/CardSkeletonGrid";
 import {
   formatPublishedBlogDate,
   getPublishedBlogs,
@@ -39,9 +40,11 @@ export default function BlogIndexPage() {
 
 function BlogListFallback() {
   return (
-    <p className="py-12 text-center font-sans text-[#1F2937]/70" role="status">
-      Loading stories...
-    </p>
+    <CardSkeletonGrid
+      kind="blog"
+      count={3}
+      className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+    />
   );
 }
 
